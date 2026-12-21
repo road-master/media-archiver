@@ -57,7 +57,6 @@ class TestAccount:
 
 
 class TestAccountIterator:
-    @pytest.mark.xfail(strict=True, reason="AccountIterator unpacks keys of dictionary instead of values.")
     def test_iter(self, tmp_path: Path) -> None:
         accounts = list(AccountIterator([{"id": "123", "name": "alice"}], tmp_path))
         assert [(account.id, account.name) for account in accounts] == [("123", "alice")]

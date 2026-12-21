@@ -65,6 +65,6 @@ class AccountIterator:
     directory_download: Path
 
     def __iter__(self) -> Iterator[Account]:
-        for account_id, account_name in self.accounts:
+        for account in self.accounts:
             # noinspection PyArgumentList
-            yield Account(self.directory_download, account_id, account_name)
+            yield Account(self.directory_download, account["id"], account["name"])
