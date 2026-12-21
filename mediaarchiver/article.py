@@ -1,10 +1,15 @@
-#!/usr/bin/env python
+# SPDX-FileCopyrightText: Copyright (c) 2019 Master
+# SPDX-License-Identifier: MIT
+"""Model of article."""
+
 from dataclasses import dataclass
-from datetime import datetime
-from typing import List
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from datetime import datetime
 
 
 @dataclass
 class Article:
     created_date_time: datetime
-    list_url_media: List[str]
+    list_url_media: list[str]

@@ -1,28 +1,31 @@
-from typing import Generic, Iterable, Optional
+# SPDX-FileCopyrightText: Copyright (c) 2019 Master
+# SPDX-License-Identifier: MIT
+"""Wrapper of ParallelHtmlScraper to process results after scraping."""
+
+from typing import TYPE_CHECKING
 
 from parallelhtmlscraper import ParallelHtmlScraper
-from parallelhtmlscraper.html_analyzer import HtmlAnalyzer
 
-from mediaarchiver.post_processor import Flattener, PostProcessor, T, U
+if TYPE_CHECKING:
+    from collections.abc import Iterable
+
+    from parallelhtmlscraper.html_analyzer import HtmlAnalyzer
+
+    from mediaarchiver.post_processor import PostProcessor
 
 
-class ParallelHtmlScraperWrapper(Generic[T, U]):
-    @classmethod
-    def execute(
-        cls,
+class ParallelHtmlScraperWrapper:
+    """Scrapes HTML as parallel and processes the results."""
+
+    @staticmethod
+    def execute[T, U](
         base_url: str,
-        list_url_monthly_archive_page: Iterable[str],
+        list_url: Iterable[str],
         analyzer: HtmlAnalyzer[T],
         *,
         limit: int,
-        post_processor: Optional[PostProcessor[T, U]] = None,
+        post_processor: PostProcessor[T, U],
     ) -> U:
-        processor = cls.set_default(post_processor)
-        list_analyze_result = ParallelHtmlScraper.execute(
-            base_url, list_url_monthly_archive_page, analyzer, limit=limit
-        )
-        return processor.execute(list_analyze_result)
-
-    @classmethod
-    def set_default(cls, processor: Optional[PostProcessor[T, U]]) -> PostProcessor[T, U]:
-        return Flattener() if processor is None else processor
+        """Scrape HTML as parallel and return the results processed by post processor."""
+        list_analyze_result = ParallelHtmlScraper.execute(base_url, list_url, analyzer, limit=limit)
+        return post_processor.execute(list_analyze_result)

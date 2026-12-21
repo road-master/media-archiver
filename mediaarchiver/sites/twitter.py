@@ -1,42 +1,48 @@
-#!/usr/bin/env python
-"""
-TODO Twitter のバックエンドの仕様が変わり、 request 先の URL と戻りの JSON が変わったので作りなおし
-"""
+# SPDX-FileCopyrightText: Copyright (c) 2019 Master
+# SPDX-License-Identifier: MIT
+"""TODO Twitter のバックエンドの仕様が変わり、 request 先の URL と戻りの JSON が変わったので作りなおし."""
 
 import json
 from datetime import datetime
 from logging import getLogger
-from typing import Dict, List, Optional
-from urllib import request
-
-from bs4 import BeautifulSoup
+from typing import TYPE_CHECKING
+from typing import Any
+from typing import cast
 
 from mediaarchiver.article import Article
-from mediaarchiver.models import Account, TypeVarAccount
-from mediaarchiver.sites import BlogSite, WebSiteContext
+from mediaarchiver.http_opener import create_http_opener
+from mediaarchiver.models import Account
+from mediaarchiver.sites import BlogSite
+
+if TYPE_CHECKING:
+    from bs4 import BeautifulSoup
+
+    from mediaarchiver.sites import WebSiteContext
 
 
 class Position:
-    def __init__(self, web_site_context: WebSiteContext, account: Account):
+    """Current position in the timeline."""
+
+    def __init__(self, web_site_context: WebSiteContext, account: Account) -> None:
         self.article_home_url: str = f"{web_site_context.base_url}{self.build_blog_home_url(account)}"
         self.current_url: str = self.article_home_url
         self.current: str = ""
-        self._is_updated: Optional[bool] = None
+        self._is_updated: bool | None = None
         self.logger = getLogger(__name__)
-        # Reason: @see https://github.com/PyCQA/pylint/issues/2395 pylint: disable=logging-fstring-interpolation
-        self.logger.debug(f"request = {self.article_home_url}")
+        self.logger.debug("request = %s", self.article_home_url)
 
-    def move(self, new_position):
+    def move(self, new_position: str) -> None:
         self._is_updated = self.current != new_position
         self.current = new_position
         self.current_url = f"{self.article_home_url}&cursor={new_position}"
 
     @property
-    def is_updated(self):
+    def is_updated(self) -> bool:
         return self.is_updated or self.is_updated is None
 
     @classmethod
     def build_blog_home_url(cls, account: Account) -> str:
+        """Build path and query of the media timeline."""
         return (
             "/"
             + account.id
@@ -67,25 +73,27 @@ class Position:
 
 
 class TimelineScanner:
-    def __init__(self, web_site_context: WebSiteContext, account: Account):
-        self.list_article: List[Article] = []
+    """Scans the timeline and stores articles."""
+
+    def __init__(self, web_site_context: WebSiteContext, account: Account) -> None:
+        self.list_article: list[Article] = []
         self.position = Position(web_site_context, account)
 
-    def scan_timeline(self):
-        response = request.urlopen(self.position.current_url)
+    def scan_timeline(self) -> None:
+        response = create_http_opener().open(self.position.current_url)
         json_response = json.loads(response.read().decode("utf8"))
         self.list_article.extend(self.extract_article(json_response))
         new_position = self.extract_position(json_response)
         self.position.move(new_position)
 
     @classmethod
-    def extract_position(cls, json_response: Dict) -> str:
+    def extract_position(cls, json_response: dict[str, Any]) -> str:
         last_entry = json_response["timeline"]["instructions"][0]["addEntries"]["entries"][-1]
-        new_position = last_entry["content"]["operation"]["cursor"]["value"]
-        return new_position
+        return cast("str", last_entry["content"]["operation"]["cursor"]["value"])
 
     @classmethod
-    def extract_article(cls, json_response: Dict) -> List[Article]:
+    def extract_article(cls, json_response: dict[str, Any]) -> list[Article]:
+        """Extract articles from response."""
         tweets = json_response["globalObjects"]["tweets"]
         temp_list_article = []
         for tweet in tweets.values():
@@ -95,16 +103,18 @@ class TimelineScanner:
         return temp_list_article
 
 
-class Twitter(BlogSite):
-    def __init__(self, web_site_context: WebSiteContext):
+class Twitter(BlogSite[Account]):
+    """Twitter as a blog site."""
+
+    def __init__(self, web_site_context: WebSiteContext) -> None:
         super().__init__(web_site_context)
         self.logger = getLogger(__name__)
 
     @classmethod
-    def list_up_url_article_page(cls, account: TypeVarAccount, soup_diary_home_page: BeautifulSoup) -> List[str]:
-        raise NotImplementedError()
+    def list_up_url_article_page(cls, account: Account, soup_diary_home_page: BeautifulSoup) -> list[str]:
+        raise NotImplementedError
 
-    def list_up_article(self, account: Account) -> List[Article]:
+    def list_up_article(self, account: Account) -> list[Article]:
         time_line_scanner = TimelineScanner(self.web_site_context, account)
         while time_line_scanner.position.is_updated:
             time_line_scanner.scan_timeline()

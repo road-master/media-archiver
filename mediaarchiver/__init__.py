@@ -1,4 +1,7 @@
-#!/usr/bin/env python
+# SPDX-FileCopyrightText: Copyright (c) 2019 Master
+# SPDX-License-Identifier: MIT
+"""Archives media files on web sites."""
+
 from enum import Enum
 from pathlib import Path
 
@@ -8,13 +11,6 @@ CONFIG: Config = Config()
 
 
 class Directory(Enum):
-    """
-    This class implements constant of path_directory_download to directory of CSV.
-    """
+    """This class implements constant of path_directory_download to directory of CSV."""
 
     DOWNLOAD = Path(__file__).parent.parent / "download"
-
-    @property
-    def value(self) -> Path:
-        """This method overwrite super method for type hint."""
-        return super().value

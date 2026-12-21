@@ -1,5 +1,10 @@
+# SPDX-FileCopyrightText: Copyright (c) 2019 Master
+# SPDX-License-Identifier: MIT
+"""Fixtures shared by tests."""
+
 import inspect
-from typing import TYPE_CHECKING, Any
+from functools import partialmethod
+from typing import TYPE_CHECKING
 from unittest.mock import Mock
 
 import pytest
@@ -12,7 +17,7 @@ if TYPE_CHECKING:
     from pytest_mock import MockerFixture
 
 
-def supply_stream_writer_to_client_response(mocker: "MockerFixture") -> None:
+def supply_stream_writer_to_client_response(mocker: MockerFixture) -> None:
     """Supply the stream_writer argument that aioresponses omits when building ClientResponse.
 
     aiohttp 3.14 added the required keyword-only argument ``stream_writer`` to ``ClientResponse.__init__``,
@@ -23,16 +28,12 @@ def supply_stream_writer_to_client_response(mocker: "MockerFixture") -> None:
     original_init = ClientResponse.__init__
     if "stream_writer" not in inspect.signature(original_init).parameters:
         return
-
-    def init_with_stream_writer(self: ClientResponse, *args: Any, **kwargs: Any) -> None:
-        kwargs.setdefault("stream_writer", Mock(output_size=0))
-        original_init(self, *args, **kwargs)
-
+    init_with_stream_writer = partialmethod(original_init, stream_writer=Mock(output_size=0))
     mocker.patch.object(ClientResponse, "__init__", init_with_stream_writer)
 
 
 @pytest.fixture
-def mock_aioresponse(mocker: "MockerFixture") -> "Generator[aioresponses, None, None]":
+def mock_aioresponse(mocker: MockerFixture) -> Generator[aioresponses]:
     supply_stream_writer_to_client_response(mocker)
     with aioresponses() as mocked:
         yield mocked

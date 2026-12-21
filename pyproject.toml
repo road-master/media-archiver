@@ -7,28 +7,29 @@ name = "mediaarchiver"
 version = "0.0.0"
 description = "This project helps you to archive media file."
 readme = "README.md"
+license = "MIT"
 authors = [
-    { name = "Road Master", email = "roadmasternavi@gmail.com" },
+  { name = "Road Master", email = "roadmasternavi@gmail.com" },
 ]
 keywords = ["media", "archive"]
 requires-python = ">=3.15"
 dependencies = [
-    # To parse HTML (imported directly, also required by parallelhtmlscraper)
-    "beautifulsoup4",
-    # To deserialize config (imported directly, also required by yamldataclassconfig)
-    "dataclasses-json",
-    # To web scrape html as parallel
-    "parallelhtmlscraper",
-    # To download media as parallel
-    "parallelmediadownloader",
-    # To process images to remove small images like Emoji and thumbnail
-    "pillow",
-    # To calculate date difference simply
-    "python-dateutil",
-    # To read yaml file as logging.dictconfig
-    "pyyaml",
-    # To read yaml file as config
-    "yamldataclassconfig",
+  # To parse HTML (imported directly, also required by parallelhtmlscraper)
+  "beautifulsoup4",
+  # To deserialize config (imported directly, also required by yamldataclassconfig)
+  "dataclasses-json",
+  # To web scrape html as parallel
+  "parallelhtmlscraper",
+  # To download media as parallel
+  "parallelmediadownloader",
+  # To process images to remove small images like Emoji and thumbnail
+  "pillow",
+  # To calculate date difference simply
+  "python-dateutil",
+  # To read yaml file as logging.dictconfig
+  "pyyaml",
+  # To read yaml file as config
+  "yamldataclassconfig",
 ]
 
 [project.urls]
@@ -36,48 +37,141 @@ Homepage = "https://github.com/road-master/media-archiver"
 
 [dependency-groups]
 dev = [
-    "aioresponses",
-    "black",
-    "coverage",
-    "flake8",
-    # To use flake8 --radon-show-closures
-    "flake8-polyfill",
-    "invoke",
-    "isort",
-    "mypy",
-    "pylint",
-    "pytest",
-    "pytest-mock",
-    "radon",
-    "xenon",
+  "aioresponses",
+  # The basic extra installs linters, formatters, test tools, and build tools for CI/CD at once.
+  # Pip extras are available since 0.23.0.
+  "invokelint[basic]>=0.23.0",
+  "pytest-mock",
+  # To type check python-dateutil by mypy
+  "types-python-dateutil",
 ]
 
 [tool.setuptools.packages.find]
-exclude = ["tests*"]
+# To prevent from detecting download/ as a namespace package
+include = ["mediaarchiver*"]
 
 [tool.setuptools.package-data]
 mediaarchiver = ["py.typed"]
 
-[tool.isort]
-# @see https://github.com/timothycrosley/isort/issues/694#issuecomment-581246882
-multi_line_output = 3
-include_trailing_comma = true
-force_grid_wrap = 0
-use_parentheses = true
-ensure_newline_before_comments = true
-line_length = 120
+# The following settings follow:
+# - AI が生成する大量の Python コードの品質を管理するための pyproject.toml 設定
+#   https://zenn.dev/y_shinoda/articles/python-development-settings-pyproject-toml
+
+[tool.bandit.assert_used]
+skips = ["tests/*.py"]
+
+[tool.coverage.report]
+exclude_also = [
+  # Blocks for only type checking don't run in tests:
+  # - Assume `if TYPE_CHECKING: ... else: ...` block is covered · Issue #831 · nedbat/coveragepy
+  #   https://github.com/nedbat/coveragepy/issues/831#issuecomment-517778185
+  "if TYPE_CHECKING:",
+  # Abstract methods don't run when they are implemented correctly
+  "raise NotImplementedError",
+]
+
+[tool.docformatter]
+recursive = true
+# For compatibility with Black style:
+# - How to Configure docformatter
+#   https://docformatter.readthedocs.io/en/stable/configuration.html#a-note-on-options-to-control-styles
+black = true
+wrap-descriptions = 119
+wrap-summaries = 119
+
+[tool.flake8]
+exclude = [
+  ".venv",
+]
+extend_ignore = [
+  # For compatibility with Black style:
+  # - Using Black with other tools
+  #   https://black.readthedocs.io/en/stable/guides/using_black_with_other_tools.html#flake8
+  "E203",
+  "E501",
+  "E701",
+  # Imports are sorted by Ruff in isort style
+  "H306",  # Alphabetically order your imports by the full module path
+  # Treating Cohesion warnings as errors costs too much to maintain
+  "H601",
+]
+extend_select = [
+  # The opinionated warnings of flake8-bugbear are disabled by default
+  "B9",
+]
+# To run in the sandbox of Claude Code, which denies creating Unix sockets required by multiprocessing
+jobs = 1
+# B950 in flake8-bugbear reports lines which exceed this value by more than 10%: 109 allows up to 119
+max_line_length = 109
+show_source = true
+statistics = true
+
+[tool.mypy]
+strict = true
+
+[tool.pylint]
+disable = [
+  # Line length is checked by B950 in flake8-bugbear
+  "line-too-long",
+]
 
 [tool.pylint.basic]
 docstring-min-length = "7"
-
-# @see https://black.readthedocs.io/en/stable/pyproject_toml.html#configuration-format
-[tool.black]
-line-length = 120
-
-[tool.pylint.format]
-max-line-length = "120"
 
 [tool.pylint.options]
 # Since this rule against single responsibility principle.
 # @see https://stackoverflow.com/questions/28722314/why-does-pylint-want-2-public-methods-per-class/40258006#40258006
 min-public-methods = "1"
+
+[tool.pytest.ini_options]
+markers = [
+  "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+]
+
+[tool.ruff]
+line-length = 119
+
+[tool.ruff.lint]
+# To prevent Ruff from removing noqa markers for rules which only Flake8 checks
+external = [
+  "B043",  # Do not call `delattr` with a constant attribute value
+  "B901",  # Using `yield` and `return {value}` in a generator function can lead to confusing behavior
+  "B903",  # Class could be dataclass or namedtuple
+  "B909",  # Mutation to loop iterable `{name}` during iteration
+  "B950",  # Line too long
+  "DUO",   # dlint
+  "H",     # Openstack/hacking
+]
+select = [
+  "ALL",
+  "D401",  # First line should be in imperative mood
+]
+ignore = [
+  # Pylint reports missing docstrings only when the block is long enough (docstring-min-length)
+  "D101",  # Missing docstring in public class
+  "D102",  # Missing docstring in public method
+  "D103",  # Missing docstring in public function
+  "D105",  # Missing docstring in magic method
+  "D106",  # Missing docstring in public nested class
+  "D107",  # Missing docstring in __init__
+  # Line length is checked by B950 in flake8-bugbear
+  "E501",  # Line too long ({width} > {limit})
+]
+unfixable = [
+  # The ternary operator can cause mypy errors with Pydantic custom data types
+  "SIM108",  # Use ternary operator instead of `if`-`else`-block
+]
+
+[tool.ruff.lint.isort]
+# To follow H301 in hacking: one import per line
+force-single-line = true
+
+[tool.ruff.lint.mccabe]
+# The default value: 10 is too loose, 5 is the same threshold as the A rank of Radon
+max-complexity = 5
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
