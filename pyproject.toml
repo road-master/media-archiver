@@ -11,7 +11,7 @@ authors = [
     { name = "Road Master", email = "roadmasternavi@gmail.com" },
 ]
 keywords = ["media", "archive"]
-requires-python = ">=3.14"
+requires-python = ">=3.15"
 dependencies = [
     # To parse HTML (imported directly, also required by parallelhtmlscraper)
     "beautifulsoup4",
