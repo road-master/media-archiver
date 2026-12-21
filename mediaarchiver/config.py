@@ -1,34 +1,39 @@
+# SPDX-FileCopyrightText: Copyright (c) 2019 Master
+# SPDX-License-Identifier: MIT
+"""Configuration loaded from YAML file."""
+
 from __future__ import annotations
 
 from abc import abstractmethod
-from dataclasses import dataclass, field
-from pathlib import Path
-from typing import Dict, List
+from dataclasses import dataclass
+from dataclasses import field
+from typing import TYPE_CHECKING
 
 from dataclasses_json import DataClassJsonMixin
 from yamldataclassconfig.config import YamlDataClassConfig
 
 from mediaarchiver.models import AccountIterator
 
+if TYPE_CHECKING:
+    from pathlib import Path
 
-# noinspection Pylint
-# @see https://github.com/python/mypy/issues/5374
+
 @dataclass
-class SiteConfig(DataClassJsonMixin):  # type: ignore
+class SiteConfig(DataClassJsonMixin):
     """This class implements configuration for account."""
 
     @abstractmethod
-    def account_iterator(self, directory_download: Path):
-        raise NotImplementedError()
+    def account_iterator(self, directory_download: Path) -> AccountIterator:
+        raise NotImplementedError
 
 
 @dataclass
 class TwitterConfig(SiteConfig):
     """This class implements configuration for DTO."""
 
-    accounts: List[Dict[str, str]]
+    accounts: list[dict[str, str]]
 
-    def account_iterator(self, directory_download: Path):
+    def account_iterator(self, directory_download: Path) -> AccountIterator:
         return AccountIterator(self.accounts, directory_download)
 
 
@@ -36,6 +41,7 @@ class TwitterConfig(SiteConfig):
 class Config(YamlDataClassConfig):
     """This class implements configuration wrapping."""
 
-    twitter: TwitterConfig = field(  # type: ignore
-        default=None, metadata={"dataclasses_json": {"mm_field": TwitterConfig}}
+    twitter: TwitterConfig = field(  # type: ignore[assignment]
+        default=None,
+        metadata={"dataclasses_json": {"mm_field": TwitterConfig}},
     )

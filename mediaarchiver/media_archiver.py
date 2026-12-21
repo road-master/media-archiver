@@ -1,4 +1,9 @@
-from mediaarchiver import CONFIG, Directory
+# SPDX-FileCopyrightText: Copyright (c) 2019 Master
+# SPDX-License-Identifier: MIT
+"""Entry point to archive media files."""
+
+from mediaarchiver import CONFIG
+from mediaarchiver import Directory
 from mediaarchiver.media_archiving_step import MediaArchivingStep
 from mediaarchiver.sites import Site
 from mediaarchiver.sites.twitter import Twitter
