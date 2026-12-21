@@ -478,15 +478,6 @@ wheels = [
 ]
 
 [[package]]
-name = "fixturefilehandler"
-version = "1.4.0"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/81/94/23b2a164d7d996a9269839a31d719fe16146358d1e628d05cda1876b55fb/fixturefilehandler-1.4.0.tar.gz", hash = "sha256:86e4650bb489a68c3ccb698f7a51ac6bff797dd22828237a0654c94481a4037f", size = 18719, upload-time = "2020-08-17T06:19:27.777Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/0f/fa/47c75a34fff2fadd09cab217673ae2c8e29b072f096c005b45dcbe0e3a44/fixturefilehandler-1.4.0-py3-none-any.whl", hash = "sha256:e383cc2b04e6c6975bea2f675eeeccf43987157a787ac62a3578a9263be744b0", size = 22621, upload-time = "2020-08-17T06:19:26.45Z" },
-]
-
-[[package]]
 name = "flake8"
 version = "7.4.1"
 source = { registry = "https://pypi.org/simple" }
@@ -733,7 +724,6 @@ dev = [
     { name = "aioresponses" },
     { name = "black" },
     { name = "coverage" },
-    { name = "fixturefilehandler" },
     { name = "flake8" },
     { name = "flake8-polyfill" },
     { name = "invoke" },
@@ -763,7 +753,6 @@ dev = [
     { name = "aioresponses" },
     { name = "black" },
     { name = "coverage" },
-    { name = "fixturefilehandler" },
     { name = "flake8" },
     { name = "flake8-polyfill" },
     { name = "invoke" },

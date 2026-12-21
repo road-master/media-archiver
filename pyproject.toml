@@ -39,7 +39,6 @@ dev = [
     "aioresponses",
     "black",
     "coverage",
-    "fixturefilehandler",
     "flake8",
     # To use flake8 --radon-show-closures
     "flake8-polyfill",
