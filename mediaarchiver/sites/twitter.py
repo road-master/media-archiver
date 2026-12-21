@@ -38,7 +38,7 @@ class Position:
 
     @property
     def is_updated(self) -> bool:
-        return self.is_updated or self.is_updated is None
+        return self._is_updated or self._is_updated is None
 
     @classmethod
     def build_blog_home_url(cls, account: Account) -> str:

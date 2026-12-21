@@ -21,12 +21,6 @@ if TYPE_CHECKING:
     from mediaarchiver.models import Account
     from tests.testlibraries.local_web_site import LocalWebSite
 
-xfail_by_recursion = pytest.mark.xfail(
-    strict=True,
-    raises=RecursionError,
-    reason="Position.is_updated refers to itself instead of _is_updated.",
-)
-
 
 def create_context(base_url: str) -> WebSiteContext:
     return WebSiteContext(lambda: NamedAccountConfig([]), base_url)
@@ -53,7 +47,6 @@ class TestPosition:
         assert position.current == "next"
         assert position.current_url == f"{position.article_home_url}&cursor=next"
 
-    @xfail_by_recursion
     @pytest.mark.parametrize(
         ("cursors", "expected"),
         [
@@ -86,7 +79,6 @@ class TestTimelineScanner:
 class TestTwitter:
     """Tests of Twitter."""
 
-    @xfail_by_recursion
     def test_list_up_article(self, local_web_site: LocalWebSite, account: Account) -> None:
         """Timeline should be scanned until the same cursor is returned."""
         url = Position.build_blog_home_url(account)
